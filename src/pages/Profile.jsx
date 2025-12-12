@@ -6,37 +6,92 @@ import { dummyUserData, dummyPostsData } from '../assets/assets';
 import PostCard from '../components/PostCard';
 import moment from 'moment';
 
-
 const Profile = () => {
   const {profileId} = useParams();
   const [user, setUser] = useState(null);
   const [posts, setPosts] = useState([]);
   const [activeTab, setActiveTab] = useState('posts');
   const [showEdit, setShowEdit] = useState(false);
+  const [editForm, setEditForm] = useState({
+    full_name: '',
+    username: '',
+    bio: '',
+    location: ''
+  });
 
   const fetchUser = async () => {
     setUser(dummyUserData)
     setPosts(dummyPostsData)
+    setEditForm({
+      full_name: dummyUserData.full_name,
+      username: dummyUserData.username,
+      bio: dummyUserData.bio,
+      location: dummyUserData.location
+    })
   }
 
   useEffect(()=>{
     fetchUser()
   },[])
 
+  const handleSaveProfile = () => {
+    // Update the user state
+    const updatedUser = {
+      ...user,
+      full_name: editForm.full_name,
+      username: editForm.username,
+      bio: editForm.bio,
+      location: editForm.location,
+      updatedAt: new Date().toISOString()
+    };
+    
+    setUser(updatedUser);
+    
+    // Update the dummyUserData object directly
+    Object.assign(dummyUserData, updatedUser);
+    
+    // Store in localStorage for persistence across page reloads
+    localStorage.setItem('userProfile', JSON.stringify(updatedUser));
+    
+    setShowEdit(false);
+  };
 
+  const handleCancelEdit = () => {
+    // Reset form to current user values
+    setEditForm({
+      full_name: user.full_name,
+      username: user.username,
+      bio: user.bio,
+      location: user.location
+    });
+    setShowEdit(false);
+  };
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    const savedProfile = localStorage.getItem('userProfile');
+    if (savedProfile) {
+      const parsedProfile = JSON.parse(savedProfile);
+      setUser(parsedProfile);
+      Object.assign(dummyUserData, parsedProfile);
+    }
+  }, []);
 
   return user ? (
     <div className='relative h-full overflow-y-scroll bg-gray-50 p-6'>
       <div className='max-w-3xl mx-auto'>
+
         {/*Profile*/}
         <div className='bg-white rounded-2xl shadow overflow-hidden'>
+
           {/*Cover Photo*/}
           <div className='h-40 md:h-56 bg-gradient-to-r from-indigo-200 via-purple-200 to-pink-200'>
             {user.cover_photo && <img src={user.cover_photo} alt='' className='w-full h-full object-cover' />}
           </div>
+
           {/*User Info*/}
           <UserProfileInfo user={user} posts={posts} profileId={profileId} setShowEdit={setShowEdit} />
-        </div>
+          </div>
 
         {/*Tabs*/}
         <div className='mt-6'>
@@ -53,7 +108,7 @@ const Profile = () => {
           {activeTab === 'posts' && (
             <div className='mt-6 flex flex-col items-center gap-6'>
               {posts.map((post)=> <PostCard key={post._id} post={post}/>)}
-              </div>
+            </div>
           )}
 
           {/*Media*/}
@@ -75,21 +130,22 @@ const Profile = () => {
                   </>
                 ))
               }
-              </div>
+            </div>
           )}
         </div>
       </div>
+      
       {/*Edit profile modal*/}
       {showEdit && (
         <div className='fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4'
-          onClick={() => setShowEdit(false)}>
+          onClick={handleCancelEdit}>
           <div className='bg-white rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto'
             onClick={(e) => e.stopPropagation()}>
             <div className='p-6'>
               <div className='flex items-center justify-between mb-6'>
                 <h2 className='text-2xl font-bold text-gray-900'>Edit Profile</h2>
                 <button 
-                  onClick={() => setShowEdit(false)}
+                  onClick={handleCancelEdit}
                   className='text-gray-400 hover:text-gray-600 text-2xl font-bold'
                 >
                   ×
@@ -101,18 +157,18 @@ const Profile = () => {
                     <label className='text-sm font-medium text-gray-700'>Full name</label>
                     <input 
                       type='text'
-                      value={user.full_name} 
-                      onChange={(e) => setUser({...user, full_name: e.target.value})}
-                      className='w-full mt-1 p-2 border border-gray-300 rounded' 
+                      value={editForm.full_name} 
+                      onChange={(e) => setEditForm({...editForm, full_name: e.target.value})}
+                      className='w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent' 
                     />
                   </div>
                   <div>
                     <label className='text-sm font-medium text-gray-700'>Username</label>
                     <input 
                       type='text'
-                      value={user.username} 
-                      onChange={(e) => setUser({...user, username: e.target.value})}
-                      className='w-full mt-1 p-2 border border-gray-300 rounded' 
+                      value={editForm.username} 
+                      onChange={(e) => setEditForm({...editForm, username: e.target.value})}
+                      className='w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent' 
                     />
                   </div>
                 </div>
@@ -120,10 +176,10 @@ const Profile = () => {
                 <div>
                   <label className='text-sm font-medium text-gray-700'>Bio</label>
                   <textarea 
-                    value={user.bio} 
-                    onChange={(e) => setUser({...user, bio: e.target.value})}
+                    value={editForm.bio} 
+                    onChange={(e) => setEditForm({...editForm, bio: e.target.value})}
                     rows={3}
-                    className='w-full mt-1 p-2 border border-gray-300 rounded' 
+                    className='w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent' 
                   />
                 </div>
                 
@@ -131,22 +187,22 @@ const Profile = () => {
                   <label className='text-sm font-medium text-gray-700'>Location</label>
                   <input 
                     type='text'
-                    value={user.location || ''} 
-                    onChange={(e) => setUser({...user, location: e.target.value})}
-                    className='w-full mt-1 p-2 border border-gray-300 rounded' 
+                    value={editForm.location || ''} 
+                    onChange={(e) => setEditForm({...editForm, location: e.target.value})}
+                    className='w-full mt-1 p-2 border border-gray-300 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent' 
                   />
                 </div>
                 
-                <div className='flex gap-3'>
+                <div className='flex gap-3 pt-4'>
                   <button 
-                    onClick={() => setShowEdit(false)}
-                    className='flex-1 py-2 px-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors'
+                    onClick={handleSaveProfile}
+                    className='flex-1 py-2 px-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium'
                   >
-                    Save
+                    Save Changes
                   </button>
                   <button 
-                    onClick={() => setShowEdit(false)}
-                    className='flex-1 py-2 px-4 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors'
+                    onClick={handleCancelEdit}
+                    className='flex-1 py-2 px-4 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium'
                   >
                     Cancel
                   </button>

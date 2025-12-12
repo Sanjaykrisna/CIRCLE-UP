@@ -18,9 +18,11 @@ const ProfileModal = ({ user, onClose }) => {
             display: none;
           }
         `}</style>
+
         <div className='h-40 md:h-56 bg-linear-to-r from-indigo-200 via-purple-200 to-pink-200'>
           {user.cover_photo && <img src={user.cover_photo} alt='' className='w-full h-full object-cover rounded-t-2xl' />}
         </div>
+        
         <UserProfileInfo user={user} posts={posts} profileId={user._id} />
 
         <div className='p-6'>

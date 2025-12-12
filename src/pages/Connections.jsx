@@ -118,8 +118,6 @@ const Connections = () => {
             </div>
           ))}
         </div>
-
-
       </div>
     </div>
   )

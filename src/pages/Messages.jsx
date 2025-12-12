@@ -12,6 +12,7 @@ const Messages = () => {
   return (
     <div className='h-screen relative bg-slate-50'>
       <div className='h-full flex flex-col'>
+        
         {/*Title*/}
         <div className='px-6 pt-6 pb-4 border-b border-gray-200'>
           <h1 className='text-3xl font-bold text-slate-900 mb-2'>Messages</h1>

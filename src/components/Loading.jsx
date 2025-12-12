@@ -1,6 +1,5 @@
 import React from 'react'
 
-
 const Loading = ({height = '100vh'}) => {
   return (
     <div style={{height}} className='flex items-center

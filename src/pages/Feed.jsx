@@ -22,6 +22,7 @@ const Feed = () => {
   return !loading ? (
     <div className='h-full overflow-y-scroll no-scrollbar py-10 xl:pr-5 flex
     items-start justify-center xl:gap-4'>
+      
       {/* Stories and Posts Section */}
       <div className='max-w-2xl w-full'>
         <StoriesBar />

@@ -19,6 +19,7 @@ const UserProfileInfo = ({user, posts, profileId, setShowEdit}) => {
                         </div>
                         <p className='text-gray-600'>{user.username ? `@${user.username}`:'Add a username'}</p>
                     </div>
+                    
                     {/*if user is not on others profile that means he is opening his profile so we will give edit button*/}
                     {!profileId && 
                         <button onClick={() => {

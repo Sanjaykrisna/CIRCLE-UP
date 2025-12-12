@@ -46,6 +46,7 @@ const Discover = () => {
             <UserCard user={user} key ={user._id} />
           ))}
         </div>
+        
         {
           loading && (<Loading height='60vh' />)
         }

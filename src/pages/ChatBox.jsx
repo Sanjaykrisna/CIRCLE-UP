@@ -66,6 +66,7 @@ const ChatBox = () => {
           <div ref={messagesEndRef} />
         </div>
       </div>
+      
       <div className='px-8 py-2 shrink-0 bg-white'>
         <div className='flex items-center gap-3 px-4 py-2 bg-white w-full 
         max-w-2xl mx-auto border border-gray-200 rounded-full shadow'>
